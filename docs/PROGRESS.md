@@ -42,7 +42,7 @@ Pour la séance : phase 3 = « partielle (préparation minimale dans la baseline
 | 6 | API FastAPI | B | Non commencé | — | — |
 | 7 | Docker | B | Non commencé | — | — |
 | 8 | Couverture > 75 % + CML | A + B | Non commencé | — | — |
-| 9 | Drift + simulateur | A | Non commencé | — | — |
+| 9 | Drift + simulateur | A | En attente de validation | `monitoring/drift_stats.py` (KS, χ², PSI formel ; variable en dérive si test significatif ET PSI ≥ 0,20), `drift_simulator.py` (décalage gaussien + bascule de modalités, graine fixe), `evidently_report.py` (Evidently 0.7.23), stage DVC `drift` · **Résultats** : contrôle train/test 0/19 ; naturel référence/production 8/19 (drift_share 0,42 → réentraînement) ; simulé (intensité 0,5) 7/19 (0,37 → réentraînement) ; Evidently naturel 14/19 · rapports `reports/drift_report.html` et `drift_report_simulated.html` · 43 tests, couverture 83 % | A : commits + PR ; B : brancher `compute_drift` dans le `monitoring_flow` (phase 10) |
 | 10 | Prefect | B | Non commencé | — | — |
 | 11 | README, rapport, démo, v1.0-release | A + B | Non commencé | — | — |
 
@@ -52,7 +52,7 @@ Pour la séance : phase 3 = « partielle (préparation minimale dans la baseline
 | D1 | Remote DVC | Remote **local** déclaré dans `.dvc/config` versionné (`../dvc-storage`, à côté du clone), autorisé par le guide (Pilier 2 « local ou cloud ») ; la CI et le Membre B recréent données et modèle avec `dvc repro`. DagsHub abandonné (inscriptions fermées). Testé : clone neuf + `dvc pull` = 6 fichiers récupérés | 18/12 |
 | D2 | MLflow stages vs aliases | Aliases proposés (à confirmer) | — |
 | D3 | Chargement du modèle par l'API | L'API charge `models/model.joblib` (exporté par l'entraînement, suivi par DVC) ; pas de serveur MLflow nécessaire en Docker/CI ; le Registry sert à la gouvernance | 23/11 |
-| D4 | Python 3.11 vs versions récentes | Rester en 3.11 : les dernières versions de numpy (2.5), scipy (1.18) et xgboost (≥ 3.3) exigent Python ≥ 3.12 → bornes `numpy<2.5`, `xgboost<3.3` dans `pyproject.toml` | 22/11 |
+| D4 | Python 3.11 vs versions récentes | Rester en 3.11 : les dernières versions de numpy (2.5), scipy (1.18) et xgboost (≥ 3.3) exigent Python ≥ 3.12 → bornes `numpy<2.5`, `xgboost<3.3` dans `pyproject.toml` ; ajout le 18/12 de `pandas<3` (Evidently 0.7.23 incompatible avec pandas 3) | 22/11 |
 
 ## Questions pour l'enseignant
 - ~~Numéro de groupe~~ → dépôt renommé `aziz28-dev/mlops-project-2026-groupeB` le 22/11 (ancien nom : `...-groupe1`). README, SYNOPSIS, CLAUDE.md et `git remote` mis à jour.

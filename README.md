@@ -56,6 +56,21 @@ poetry run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000   # htt
 Le meilleur modèle (selon la PR-AUC sur le test) reçoit l'alias `@champion` dans le Model Registry et
 est exporté en `models/model.joblib`, le fichier chargé par l'API.
 
+## Détection de dérive (drift)
+
+`poetry run dvc repro drift` compare trois scénarios (`reports/drift_metrics.json`) :
+
+| Scénario | Comparaison | Variables en dérive | Réentraînement |
+|---|---|---|---|
+| Contrôle | train vs test (même période) | 0 / 19 | non |
+| Naturel | référence (2008-2009) vs production (2009-2010) | 8 / 19 | **oui** |
+| Simulé | test vs test passé dans le `DriftSimulator` (intensité 0,5) | 7 / 19 | **oui** |
+
+Une variable dérive si son test (KS pour les numériques, χ² pour les catégorielles) est significatif
+(p < 0,05) **et** si son PSI ≥ 0,20 : avec des milliers de lignes, la p-value seule signale aussi des
+écarts négligeables. Il y a dérive si au moins 30 % des variables dérivent. Rapports HTML interactifs
+(Evidently) : `reports/drift_report.html` et `reports/drift_report_simulated.html`.
+
 ## Statut
 
 | Brique | État |
@@ -64,7 +79,8 @@ est exporté en `models/model.joblib`, le fichier chargé par l'API.
 | DVC : pipeline `ingest → validate → prepare → train`, remote local | ✅ phases 1 et 4 |
 | Préparation minimale + baseline LogReg / RandomForest dans MLflow | ✅ phase 4 baseline (XGBoost et phase 3 complète à venir) |
 | CI GitHub Actions (ruff, black, pytest + couverture ≥ 75 %) | ✅ phase 5 |
-| API, Docker, CML, drift, Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
+| Drift : KS, χ², PSI + simulateur + rapport HTML Evidently | ✅ phase 9 |
+| API, Docker, CML, Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
 
 ## Installation
 
