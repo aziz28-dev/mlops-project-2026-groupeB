@@ -144,3 +144,69 @@ stages:
       hash: md5
       md5: 156fcd5af3a71378d38868e043a39d2b
       size: 1422
+  drift:
+    cmd: python -m bankmlops.monitoring.run_drift
+    deps:
+    - path: data/processed/production.parquet
+      hash: md5
+      md5: c23931974706f798f07ac6c5500e8b75
+      size: 67979
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: cb466c44f57d92e8d7e67b85f5300620
+      size: 54259
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 356c1fa67a6268f2451d69d2020167fc
+      size: 180754
+    - path: src/bankmlops/monitoring/drift_simulator.py
+      hash: md5
+      md5: 23a71400a560847f6deed86bff1463a7
+      size: 2621
+    - path: src/bankmlops/monitoring/drift_stats.py
+      hash: md5
+      md5: 0da22059409a43c0968d7de0bca5241e
+      size: 6770
+    - path: src/bankmlops/monitoring/evidently_report.py
+      hash: md5
+      md5: f9aecfdbff840abb88bfe73e244e521c
+      size: 1972
+    - path: src/bankmlops/monitoring/run_drift.py
+      hash: md5
+      md5: 3b27a77f720f6ddee671592928b3b74d
+      size: 2807
+    params:
+      params.yaml:
+        data.drop_columns:
+        - duration
+        drift:
+          ks_pvalue: 0.05
+          chi2_pvalue: 0.05
+          psi_threshold: 0.2
+          psi_bins: 10
+          drift_share_threshold: 0.3
+          simulation:
+            numeric_columns:
+            - age
+            - campaign
+            - euribor3m
+            - nr.employed
+            - cons.conf.idx
+            categorical_columns:
+            - contact
+            - job
+            intensity: 0.5
+        seed: 42
+    outs:
+    - path: reports/drift_metrics.json
+      hash: md5
+      md5: a98ca1c84105538ad4c1f61b5eec6cba
+      size: 9355
+    - path: reports/drift_report.html
+      hash: md5
+      md5: d7698ff6ac45f385c45db4b521ae1e71
+      size: 4436462
+    - path: reports/drift_report_simulated.html
+      hash: md5
+      md5: d87d45b53d95785060a9e9ac997a9463
+      size: 4459517
