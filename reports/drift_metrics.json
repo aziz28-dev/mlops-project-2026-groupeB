@@ -1,0 +1,433 @@
+{
+  "controle": {
+    "drift_share": 0.0,
+    "n_drifted": 0,
+    "n_features": 19,
+    "drifted": false,
+    "features": {
+      "age": {
+        "test": "ks",
+        "statistic": 0.0102,
+        "p_value": 0.7215,
+        "psi": 0.0019,
+        "drifted": false
+      },
+      "campaign": {
+        "test": "ks",
+        "statistic": 0.013,
+        "p_value": 0.4153,
+        "psi": 0.0015,
+        "drifted": false
+      },
+      "pdays": {
+        "test": "ks",
+        "statistic": 0.0008,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "previous": {
+        "test": "ks",
+        "statistic": 0.0025,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "emp.var.rate": {
+        "test": "ks",
+        "statistic": 0.0118,
+        "p_value": 0.5423,
+        "psi": 0.0009,
+        "drifted": false
+      },
+      "cons.price.idx": {
+        "test": "ks",
+        "statistic": 0.0161,
+        "p_value": 0.1803,
+        "psi": 0.0013,
+        "drifted": false
+      },
+      "cons.conf.idx": {
+        "test": "ks",
+        "statistic": 0.005,
+        "p_value": 0.9998,
+        "psi": 0.0017,
+        "drifted": false
+      },
+      "euribor3m": {
+        "test": "ks",
+        "statistic": 0.0156,
+        "p_value": 0.2073,
+        "psi": 0.0017,
+        "drifted": false
+      },
+      "nr.employed": {
+        "test": "ks",
+        "statistic": 0.0118,
+        "p_value": 0.5423,
+        "psi": 0.0001,
+        "drifted": false
+      },
+      "job": {
+        "test": "chi2",
+        "statistic": 7.5775,
+        "p_value": 0.7506,
+        "psi": 0.0016,
+        "drifted": false
+      },
+      "marital": {
+        "test": "chi2",
+        "statistic": 2.8994,
+        "p_value": 0.4074,
+        "psi": 0.0006,
+        "drifted": false
+      },
+      "education": {
+        "test": "chi2",
+        "statistic": 7.8809,
+        "p_value": 0.3432,
+        "psi": 0.0017,
+        "drifted": false
+      },
+      "default": {
+        "test": "chi2",
+        "statistic": 2.5616,
+        "p_value": 0.2778,
+        "psi": 0.001,
+        "drifted": false
+      },
+      "housing": {
+        "test": "chi2",
+        "statistic": 0.3808,
+        "p_value": 0.8266,
+        "psi": 0.0001,
+        "drifted": false
+      },
+      "loan": {
+        "test": "chi2",
+        "statistic": 0.6271,
+        "p_value": 0.7309,
+        "psi": 0.0001,
+        "drifted": false
+      },
+      "contact": {
+        "test": "chi2",
+        "statistic": 1.8768,
+        "p_value": 0.1707,
+        "psi": 0.0004,
+        "drifted": false
+      },
+      "month": {
+        "test": "chi2",
+        "statistic": 9.3343,
+        "p_value": 0.3149,
+        "psi": 0.002,
+        "drifted": false
+      },
+      "day_of_week": {
+        "test": "chi2",
+        "statistic": 2.0649,
+        "p_value": 0.7238,
+        "psi": 0.0004,
+        "drifted": false
+      },
+      "poutcome": {
+        "test": "chi2",
+        "statistic": 1.7402,
+        "p_value": 0.4189,
+        "psi": 0.0004,
+        "drifted": false
+      }
+    }
+  },
+  "naturel": {
+    "drift_share": 0.4211,
+    "n_drifted": 8,
+    "n_features": 19,
+    "drifted": true,
+    "features": {
+      "age": {
+        "test": "ks",
+        "statistic": 0.0954,
+        "p_value": 4.893e-69,
+        "psi": 0.1165,
+        "drifted": false
+      },
+      "campaign": {
+        "test": "ks",
+        "statistic": 0.0901,
+        "p_value": 1.691e-61,
+        "psi": 0.0502,
+        "drifted": false
+      },
+      "pdays": {
+        "test": "ks",
+        "statistic": 0.1165,
+        "p_value": 1.075e-102,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "previous": {
+        "test": "ks",
+        "statistic": 0.3394,
+        "p_value": 0.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "emp.var.rate": {
+        "test": "ks",
+        "statistic": 0.9604,
+        "p_value": 0.0,
+        "psi": 15.9406,
+        "drifted": true
+      },
+      "cons.price.idx": {
+        "test": "ks",
+        "statistic": 0.7935,
+        "p_value": 0.0,
+        "psi": 6.1264,
+        "drifted": true
+      },
+      "cons.conf.idx": {
+        "test": "ks",
+        "statistic": 0.5856,
+        "p_value": 0.0,
+        "psi": 6.1234,
+        "drifted": true
+      },
+      "euribor3m": {
+        "test": "ks",
+        "statistic": 0.996,
+        "p_value": 0.0,
+        "psi": 12.6738,
+        "drifted": true
+      },
+      "nr.employed": {
+        "test": "ks",
+        "statistic": 0.9604,
+        "p_value": 0.0,
+        "psi": 15.7474,
+        "drifted": true
+      },
+      "job": {
+        "test": "chi2",
+        "statistic": 1267.3861,
+        "p_value": 4.823e-265,
+        "psi": 0.1353,
+        "drifted": false
+      },
+      "marital": {
+        "test": "chi2",
+        "statistic": 463.2536,
+        "p_value": 4.381e-100,
+        "psi": 0.0518,
+        "drifted": false
+      },
+      "education": {
+        "test": "chi2",
+        "statistic": 80.3615,
+        "p_value": 1.162e-14,
+        "psi": 0.0094,
+        "drifted": false
+      },
+      "default": {
+        "test": "chi2",
+        "statistic": 1156.1013,
+        "p_value": 9.032e-252,
+        "psi": 0.1585,
+        "drifted": false
+      },
+      "housing": {
+        "test": "chi2",
+        "statistic": 97.9149,
+        "p_value": 5.471e-22,
+        "psi": 0.0114,
+        "drifted": false
+      },
+      "loan": {
+        "test": "chi2",
+        "statistic": 0.1018,
+        "p_value": 0.9504,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "contact": {
+        "test": "chi2",
+        "statistic": 5305.794,
+        "p_value": 0.0,
+        "psi": 0.791,
+        "drifted": true
+      },
+      "month": {
+        "test": "chi2",
+        "statistic": 9420.7728,
+        "p_value": 0.0,
+        "psi": 1.5882,
+        "drifted": true
+      },
+      "day_of_week": {
+        "test": "chi2",
+        "statistic": 167.0152,
+        "p_value": 4.571e-35,
+        "psi": 0.0193,
+        "drifted": false
+      },
+      "poutcome": {
+        "test": "chi2",
+        "statistic": 8621.7911,
+        "p_value": 0.0,
+        "psi": 1.0705,
+        "drifted": true
+      }
+    },
+    "evidently": {
+      "n_drifted_columns": 14,
+      "share_drifted_columns": 0.7368
+    }
+  },
+  "simule": {
+    "drift_share": 0.3684,
+    "n_drifted": 7,
+    "n_features": 19,
+    "drifted": true,
+    "features": {
+      "age": {
+        "test": "ks",
+        "statistic": 0.2093,
+        "p_value": 6.092e-111,
+        "psi": 0.3612,
+        "drifted": true
+      },
+      "campaign": {
+        "test": "ks",
+        "statistic": 0.4765,
+        "p_value": 0.0,
+        "psi": 5.8064,
+        "drifted": true
+      },
+      "pdays": {
+        "test": "ks",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "previous": {
+        "test": "ks",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "emp.var.rate": {
+        "test": "ks",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "cons.price.idx": {
+        "test": "ks",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "cons.conf.idx": {
+        "test": "ks",
+        "statistic": 0.5025,
+        "p_value": 0.0,
+        "psi": 2.6906,
+        "drifted": true
+      },
+      "euribor3m": {
+        "test": "ks",
+        "statistic": 0.8259,
+        "p_value": 0.0,
+        "psi": 8.6757,
+        "drifted": true
+      },
+      "nr.employed": {
+        "test": "ks",
+        "statistic": 0.5537,
+        "p_value": 0.0,
+        "psi": 2.0694,
+        "drifted": true
+      },
+      "job": {
+        "test": "chi2",
+        "statistic": 3586.8096,
+        "p_value": 0.0,
+        "psi": 2.3078,
+        "drifted": true
+      },
+      "marital": {
+        "test": "chi2",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "education": {
+        "test": "chi2",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "default": {
+        "test": "chi2",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "housing": {
+        "test": "chi2",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "loan": {
+        "test": "chi2",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "contact": {
+        "test": "chi2",
+        "statistic": 850.148,
+        "p_value": 6.751e-187,
+        "psi": 0.3043,
+        "drifted": true
+      },
+      "month": {
+        "test": "chi2",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "day_of_week": {
+        "test": "chi2",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      },
+      "poutcome": {
+        "test": "chi2",
+        "statistic": 0.0,
+        "p_value": 1.0,
+        "psi": 0.0,
+        "drifted": false
+      }
+    },
+    "evidently": {
+      "n_drifted_columns": 7,
+      "share_drifted_columns": 0.3684
+    }
+  }
+}

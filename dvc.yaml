@@ -59,3 +59,24 @@ stages:
     metrics:
       - reports/metrics.json:
           cache: false
+
+  drift:
+    cmd: python -m bankmlops.monitoring.run_drift
+    deps:
+      - src/bankmlops/monitoring/run_drift.py
+      - src/bankmlops/monitoring/drift_stats.py
+      - src/bankmlops/monitoring/drift_simulator.py
+      - src/bankmlops/monitoring/evidently_report.py
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+      - data/processed/production.parquet
+    params:
+      - seed
+      - data.drop_columns
+      - drift
+    outs:
+      - reports/drift_report.html
+      - reports/drift_report_simulated.html
+    metrics:
+      - reports/drift_metrics.json:
+          cache: false
