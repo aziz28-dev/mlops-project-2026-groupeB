@@ -81,7 +81,8 @@ poetry run pytest
 
 Lazem tchouf **33 passed**. Ba3d 7ell el dossier fi VS Code w 5ayyer l'interpréteur `.venv`.
 
-**El data (ken t7eb)** : `dvc pull` ma yemchich 3andek (el remote 3al PC mta3 A, décision D1). A3mel :
+**El data w el modèle** : el remote DVC local (D1) : kol PC 3andou ma5zen mte3ou (`dvc-storage` jamb el
+dossier mta3 el projet). 3andek enti, el ma5zen fera8, donc a3mel :
 
 ```powershell
 poetry run dvc repro
@@ -113,7 +114,7 @@ Branche `feature/fastapi-serving`, prompt « Phase 6 ». Ma3loumet mouhemma :
   Fama asami fihom point (`emp.var.rate`, `cons.price.idx`, `cons.conf.idx`, `nr.employed`) → alias
   Pydantic.
 - El seuil fi `params.yaml` → `train.decision_threshold`.
-- 7atta nt7asmou D1, testi el API b modèle factice sghir ta3mlou fil tests.
+- `models/model.joblib` : ta3mlou 3andek b `poetry run dvc repro`. Fil tests, esta3mel modèle factice sghir.
 
 ## 6. El 9wa3ed
 
@@ -129,7 +130,7 @@ Branche `feature/fastapi-serving`, prompt « Phase 6 ». Ma3loumet mouhemma :
 
 | ID | Mawdhou3 | Wad3iya |
 |---|---|---|
-| D1 | Remote DVC partagé | **Lazem nt7asmouha m3a b3adhna** (DagsHub mo9tara7). Bla biha ma tnajjamch tjib `model.joblib` |
+| D1 | Remote DVC | ✅ T7asmet (18/12) : remote local (`../dvc-storage`), w `dvc repro` bech tjib el data w el modèle |
 | D2 | MLflow aliases (`@champion`) | Mo9tara7, nt2akdou m3a el prof |
 | D3 | API t7ammel `models/model.joblib` | ✅ T7asmet (23/11) |
 | D4 | Python 3.11, `numpy<2.5`, `xgboost<3.3` | ✅ T7asmet (22/11) |

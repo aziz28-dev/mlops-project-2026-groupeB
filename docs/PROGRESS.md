@@ -49,7 +49,7 @@ Pour la séance : phase 3 = « partielle (préparation minimale dans la baseline
 ## Décisions
 | ID | Sujet | Décision | Date |
 |---|---|---|---|
-| D1 | Remote DVC accessible en CI | À trancher. Provisoire : remote local `C:\Users\Aziz\dvc-storage`, déclaré dans `.dvc/config.local` (non versionné) | 22/11 |
+| D1 | Remote DVC | Remote **local** déclaré dans `.dvc/config` versionné (`../dvc-storage`, à côté du clone), autorisé par le guide (Pilier 2 « local ou cloud ») ; la CI et le Membre B recréent données et modèle avec `dvc repro`. DagsHub abandonné (inscriptions fermées). Testé : clone neuf + `dvc pull` = 6 fichiers récupérés | 18/12 |
 | D2 | MLflow stages vs aliases | Aliases proposés (à confirmer) | — |
 | D3 | Chargement du modèle par l'API | L'API charge `models/model.joblib` (exporté par l'entraînement, suivi par DVC) ; pas de serveur MLflow nécessaire en Docker/CI ; le Registry sert à la gouvernance | 23/11 |
 | D4 | Python 3.11 vs versions récentes | Rester en 3.11 : les dernières versions de numpy (2.5), scipy (1.18) et xgboost (≥ 3.3) exigent Python ≥ 3.12 → bornes `numpy<2.5`, `xgboost<3.3` dans `pyproject.toml` | 22/11 |

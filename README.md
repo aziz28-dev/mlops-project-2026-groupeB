@@ -36,8 +36,14 @@ Source officielle : `bank-additional-names.txt`, fourni dans le zip UCI et versi
 ```bash
 poetry run dvc repro     # ingest -> validate -> prepare -> train
 poetry run dvc dag       # affiche le DAG
-poetry run dvc pull      # récupère les données depuis le remote (remote partagé : décision D1)
+poetry run dvc push      # envoie données et modèle vers le remote DVC
+poetry run dvc pull      # les récupère depuis le remote
 ```
+
+**Remote DVC.** Le remote est un dossier local, `dvc-storage`, situé à côté du clone (déclaré dans
+`.dvc/config` avec un chemin relatif) ; le guide du module autorise un remote local ou cloud. Sur un PC
+neuf ou en CI, le stockage est vide : `poetry run dvc repro` recrée données et modèle à l'identique à
+partir du zip officiel UCI (environ 1 minute).
 
 ## Expériences (MLflow)
 
@@ -55,9 +61,10 @@ est exporté en `models/model.joblib`, le fichier chargé par l'API.
 | Brique | État |
 |---|---|
 | Environnement (Poetry, pre-commit, structure `src/`) | ✅ phase 0 |
-| DVC : ingestion + validation, remote local | ✅ phase 1 (remote partagé : décision D1 en attente) |
+| DVC : pipeline `ingest → validate → prepare → train`, remote local | ✅ phases 1 et 4 |
 | Préparation minimale + baseline LogReg / RandomForest dans MLflow | ✅ phase 4 baseline (XGBoost et phase 3 complète à venir) |
-| API, Docker, CI, Prefect, drift | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
+| CI GitHub Actions (ruff, black, pytest + couverture ≥ 75 %) | ✅ phase 5 |
+| API, Docker, CML, drift, Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
 
 ## Installation
 
