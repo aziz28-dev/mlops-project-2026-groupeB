@@ -39,8 +39,8 @@ def test_run_training_logs_registers_and_exports(
     )
 
     # résumé cohérent et écrit sur disque
-    assert summary["champion"] in {"logreg", "random_forest"}
-    assert set(summary["models"]) == {"logreg", "random_forest"}
+    assert summary["champion"] in {"logreg", "random_forest", "xgboost"}
+    assert set(summary["models"]) == {"logreg", "random_forest", "xgboost"}
     assert json.loads(metrics_path.read_text(encoding="utf-8")) == summary
     for split in ("test", "production"):
         assert 0.0 <= summary[split]["pr_auc"] <= 1.0

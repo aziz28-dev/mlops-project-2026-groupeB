@@ -21,7 +21,7 @@ split:
 train:
   decision_threshold: 0.5
   selection_metric: pr_auc
-  models_enabled: [logreg, random_forest]   # baseline ; xgboost ajouté après la séance de suivi
+  models_enabled: [logreg, random_forest, xgboost]
   model_path: models/model.joblib           # artefact chargé par l'API (décision D3)
   metrics_path: reports/metrics.json
   models:

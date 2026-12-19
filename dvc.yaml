@@ -29,6 +29,7 @@ stages:
     deps:
       - src/bankmlops/data/prepare.py
       - data/raw/bank-additional-full.csv
+      - reports/validation.json   # prepare ne tourne que si validate a réussi
     params:
       - seed
       - data.drop_columns
