@@ -80,7 +80,8 @@ Une variable dérive si son test (KS pour les numériques, χ² pour les catégo
 | Préparation minimale + LogReg / RandomForest / XGBoost dans MLflow | ✅ phase 4 (phase 3 complète à venir) |
 | CI GitHub Actions (ruff, black, pytest + couverture ≥ 75 %) | ✅ phase 5 |
 | Drift : KS, χ², PSI + simulateur + rapport HTML Evidently | ✅ phase 9 |
-| API, Docker, CML, Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
+| CML : métriques, courbes PR et drift en commentaire de chaque PR | 🧪 phase 8, à valider sur la première PR |
+| API, Docker, Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
 
 ## Installation
 
