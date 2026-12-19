@@ -15,7 +15,14 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response, status
 
-from api.schemas import ClientFeatures, HealthResponse, PredictionResponse, clients_to_frame
+from api.schemas import (
+    BatchRequest,
+    BatchResponse,
+    ClientFeatures,
+    HealthResponse,
+    PredictionResponse,
+    clients_to_frame,
+)
 from bankmlops.inference.predictor import Prediction, Predictor
 
 logger = logging.getLogger("api")
@@ -81,6 +88,14 @@ def create_app(model_path: Path | str | None = None) -> FastAPI:
         predictor = get_predictor(request)
         [prediction] = predictor.predict(clients_to_frame([client]))
         return to_response(prediction, predictor.threshold)
+
+    @app.post("/predict/batch", response_model=BatchResponse, tags=["prédiction"])
+    def predict_batch(batch: BatchRequest, request: Request) -> BatchResponse:
+        """Score plusieurs clients (1 à 1000) en un seul appel, dans l'ordre de la requête."""
+        predictor = get_predictor(request)
+        # un seul DataFrame, un seul predict_proba : bien plus rapide que N appels à /predict
+        predictions = predictor.predict(clients_to_frame(batch.clients))
+        return BatchResponse(predictions=[to_response(p, predictor.threshold) for p in predictions])
 
     return app
 
