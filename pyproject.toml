@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Plateforme MLOps de ciblage des campagnes de télémarketing bancaire (UCI Bank Marketing)"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
-dependencies = ["pandas (>=2.3,<3)", "numpy (>=2.4,<2.5)", "scikit-learn (>=1.9.1,<2.0.0)", "xgboost (>=3.2,<3.3)", "pyyaml (>=6.0.4,<7.0.0)", "matplotlib (>=3.11.2,<4.0.0)", "mlflow (>=3.18.0,<4.0.0)", "evidently (>=0.7.23,<0.8.0)"]
+dependencies = ["pandas (>=2.3,<3)", "numpy (>=2.4,<2.5)", "scikit-learn (>=1.9.1,<2.0.0)", "xgboost (>=3.2,<3.3)", "pyyaml (>=6.0.4,<7.0.0)", "matplotlib (>=3.11.2,<4.0.0)", "mlflow (>=3.18.0,<4.0.0)", "evidently (>=0.7.23,<0.8.0)", "fastapi (>=0.165.0,<0.166.0)", "uvicorn (>=0.54.0,<0.55.0)", "pydantic (>=2.14.4,<3.0.0)"]
 
 [tool.poetry]
 packages = [{ include = "bankmlops", from = "src" }]
@@ -35,10 +35,11 @@ convention = "google"
 # ---------------------------------------------------------------- tests
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]   # rend le package `api/` (à la racine) importable dans les tests
 addopts = "-ra"
 
 [tool.coverage.run]
-source = ["src/bankmlops"]
+source = ["src/bankmlops", "api"]
 
 [dependency-groups]
 dev = [
@@ -49,5 +50,6 @@ dev = [
     "pre-commit (>=4.7.0,<5.0.0)",
     "dvc (>=3.67.1,<4.0.0)",
     "ipykernel (>=7.4.0,<8.0.0)",
-    "nbconvert (>=7.17.2,<8.0.0)"
+    "nbconvert (>=7.17.2,<8.0.0)",
+    "httpx (>=0.29.0,<0.30.0)"
 ]

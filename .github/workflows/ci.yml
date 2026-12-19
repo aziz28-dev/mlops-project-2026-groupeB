@@ -52,4 +52,4 @@ jobs:
         run: poetry run black --check .
 
       - name: Tests + couverture (échec si < 75 %)
-        run: poetry run pytest --cov=src --cov-report=term-missing --cov-fail-under=75
+        run: poetry run pytest --cov=src --cov=api --cov-report=term-missing --cov-fail-under=75
