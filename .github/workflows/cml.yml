@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write # pousse les courbes sur la branche cml-assets (main reste protégée)
   pull-requests: write # nécessaire pour publier le commentaire
 
 jobs:
@@ -51,7 +51,27 @@ jobs:
       - name: Générer le rapport
         run: poetry run python -m bankmlops.evaluation.cml_report
 
+      # Le service d'images de CML (asset.cml.dev) est fermé (HTTP 410) : on héberge les courbes sur une
+      # branche orpheline du dépôt, et le rapport pointe vers le commit exact.
+      - name: Héberger les courbes sur la branche cml-assets
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          assets="$(mktemp -d)"
+          cp reports/cml/*.png "$assets"
+          git -C "$assets" init -q -b cml-assets
+          git -C "$assets" add .
+          git -C "$assets" -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Courbes CML de la PR #${{ github.event.pull_request.number }}"
+          git -C "$assets" push -q --force \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" cml-assets
+          sha="$(git -C "$assets" rev-parse HEAD)"
+          sed -i "s#](\./#](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${sha}/#" \
+            reports/cml/report.md
+          cat reports/cml/report.md
+
       - name: Publier le rapport sur la PR
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: cml comment update reports/cml/report.md
+        run: cml comment update --publish=false reports/cml/report.md
