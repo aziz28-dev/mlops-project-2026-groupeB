@@ -40,6 +40,7 @@ def synthetic_df(raw_df: pd.DataFrame) -> pd.DataFrame:
 def test_params() -> dict:
     """Paramètres réels du projet, réduits pour des tests rapides."""
     params = load_params()
-    params["train"]["models_enabled"] = ["logreg", "random_forest"]
+    params["train"]["models_enabled"] = ["logreg", "random_forest", "xgboost"]
     params["train"]["models"]["random_forest"]["n_estimators"] = 10
+    params["train"]["models"]["xgboost"]["n_estimators"] = 10
     return params

@@ -34,8 +34,12 @@ from bankmlops.evaluation.metrics import compute_metrics
 from bankmlops.evaluation.plots import confusion_matrix_figure, pr_curve_figure
 from bankmlops.features.build import build_preprocessor, feature_columns
 
-SKOPS_TRUSTED_TYPES: list[str] = ["sklearn.tree._tree.Tree"]
-"""Types que MLflow (format skops) doit accepter : les arbres du RandomForest.
+SKOPS_TRUSTED_TYPES: list[str] = [
+    "sklearn.tree._tree.Tree",
+    "xgboost.core.Booster",
+    "xgboost.sklearn.XGBClassifier",
+]
+"""Types que MLflow (format skops) doit accepter : arbres du RandomForest et modèle XGBoost.
 
 skops refuse par défaut les types qu'il ne peut pas vérifier. On les déclare un par un, et
 seulement parce que ces modèles sont produits par notre propre pipeline.

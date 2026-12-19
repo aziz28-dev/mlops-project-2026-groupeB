@@ -50,6 +50,10 @@ stages:
       hash: md5
       md5: f6cb2c1256ffe2836b36df321f46e92c
       size: 5834924
+    - path: reports/validation.json
+      hash: md5
+      md5: 6b52339a83d7c581a391e21a0348ef34
+      size: 68
     - path: src/bankmlops/data/prepare.py
       hash: md5
       md5: 76a2cb0577e284b1ec4f5f689bf23110
@@ -65,31 +69,31 @@ stages:
     outs:
     - path: data/processed/production.parquet
       hash: md5
-      md5: c23931974706f798f07ac6c5500e8b75
-      size: 67979
+      md5: e626de6ed44cf1107bd84f2641f21a10
+      size: 68079
     - path: data/processed/test.parquet
       hash: md5
-      md5: cb466c44f57d92e8d7e67b85f5300620
-      size: 54259
+      md5: f0f5c050153e029b469fe9142e7ca2e4
+      size: 54359
     - path: data/processed/train.parquet
       hash: md5
-      md5: 356c1fa67a6268f2451d69d2020167fc
-      size: 180754
+      md5: 4780bf4b5308818ac5dcccb5d154eba2
+      size: 180854
   train:
     cmd: python -m bankmlops.training.train
     deps:
     - path: data/processed/production.parquet
       hash: md5
-      md5: c23931974706f798f07ac6c5500e8b75
-      size: 67979
+      md5: e626de6ed44cf1107bd84f2641f21a10
+      size: 68079
     - path: data/processed/test.parquet
       hash: md5
-      md5: cb466c44f57d92e8d7e67b85f5300620
-      size: 54259
+      md5: f0f5c050153e029b469fe9142e7ca2e4
+      size: 54359
     - path: data/processed/train.parquet
       hash: md5
-      md5: 356c1fa67a6268f2451d69d2020167fc
-      size: 180754
+      md5: 4780bf4b5308818ac5dcccb5d154eba2
+      size: 180854
     - path: src/bankmlops/evaluation/metrics.py
       hash: md5
       md5: bf91215d48718e26364edccf166cdd82
@@ -104,8 +108,8 @@ stages:
       size: 1649
     - path: src/bankmlops/training/train.py
       hash: md5
-      md5: 77c6802c016cb55b50d536182ed39cd1
-      size: 9206
+      md5: 4333eb524690dcdd56e184624f987543
+      size: 9293
     params:
       params.yaml:
         mlflow:
@@ -120,6 +124,7 @@ stages:
           models_enabled:
           - logreg
           - random_forest
+          - xgboost
           model_path: models/model.joblib
           metrics_path: reports/metrics.json
           models:
@@ -142,23 +147,23 @@ stages:
       size: 13124994
     - path: reports/metrics.json
       hash: md5
-      md5: 156fcd5af3a71378d38868e043a39d2b
-      size: 1422
+      md5: 0f6b571c2f8cc8398382406397da2f2c
+      size: 1886
   drift:
     cmd: python -m bankmlops.monitoring.run_drift
     deps:
     - path: data/processed/production.parquet
       hash: md5
-      md5: c23931974706f798f07ac6c5500e8b75
-      size: 67979
+      md5: e626de6ed44cf1107bd84f2641f21a10
+      size: 68079
     - path: data/processed/test.parquet
       hash: md5
-      md5: cb466c44f57d92e8d7e67b85f5300620
-      size: 54259
+      md5: f0f5c050153e029b469fe9142e7ca2e4
+      size: 54359
     - path: data/processed/train.parquet
       hash: md5
-      md5: 356c1fa67a6268f2451d69d2020167fc
-      size: 180754
+      md5: 4780bf4b5308818ac5dcccb5d154eba2
+      size: 180854
     - path: src/bankmlops/monitoring/drift_simulator.py
       hash: md5
       md5: 23a71400a560847f6deed86bff1463a7
@@ -204,9 +209,9 @@ stages:
       size: 9355
     - path: reports/drift_report.html
       hash: md5
-      md5: d7698ff6ac45f385c45db4b521ae1e71
+      md5: 1bc0da6abbf66140bb60d3e57272d813
       size: 4436462
     - path: reports/drift_report_simulated.html
       hash: md5
-      md5: d87d45b53d95785060a9e9ac997a9463
+      md5: 7bf7ca49d94625767c7eb0fc16d0be00
       size: 4459517

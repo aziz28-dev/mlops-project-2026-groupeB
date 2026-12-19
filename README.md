@@ -77,7 +77,7 @@ Une variable dérive si son test (KS pour les numériques, χ² pour les catégo
 |---|---|
 | Environnement (Poetry, pre-commit, structure `src/`) | ✅ phase 0 |
 | DVC : pipeline `ingest → validate → prepare → train`, remote local | ✅ phases 1 et 4 |
-| Préparation minimale + baseline LogReg / RandomForest dans MLflow | ✅ phase 4 baseline (XGBoost et phase 3 complète à venir) |
+| Préparation minimale + LogReg / RandomForest / XGBoost dans MLflow | ✅ phase 4 (phase 3 complète à venir) |
 | CI GitHub Actions (ruff, black, pytest + couverture ≥ 75 %) | ✅ phase 5 |
 | Drift : KS, χ², PSI + simulateur + rapport HTML Evidently | ✅ phase 9 |
 | API, Docker, CML, Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
