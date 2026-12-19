@@ -71,6 +71,45 @@ Une variable dérive si son test (KS pour les numériques, χ² pour les catégo
 écarts négligeables. Il y a dérive si au moins 30 % des variables dérivent. Rapports HTML interactifs
 (Evidently) : `reports/drift_report.html` et `reports/drift_report_simulated.html`.
 
+## API de scoring (FastAPI)
+
+L'API charge `models/model.joblib` au démarrage (produit par `poetry run dvc repro`) : un `Pipeline`
+scikit-learn complet (prétraitement + modèle champion). Le seuil de décision vient de
+`params.yaml` (`train.decision_threshold`).
+
+```bash
+poetry run uvicorn api.main:app --reload    # http://127.0.0.1:8000/docs (Swagger)
+```
+
+| Endpoint | Rôle | Codes |
+|---|---|---|
+| `GET /health` | statut et type du modèle chargé | 200, ou 503 si le modèle est absent |
+| `POST /predict` | un client → probabilité, décision, seuil | 200, 422 (entrée invalide), 503 |
+| `POST /predict/batch` | `{"clients": [...]}` (1 à 1000) → une réponse par client, dans l'ordre | 200, 422, 503 |
+
+**Entrée :** les 19 variables du fichier UCI, avec leurs noms d'origine (`emp.var.rate`…) et leurs
+modalités exactes. `duration` est refusée (fuite de données), comme tout champ inconnu ; une
+modalité inconnue (`job: "astronaut"`) ou un nombre impossible (`campaign: 0`) donne 422.
+
+**Exemples** (fichiers dans `api/examples/`). Sous PowerShell, utiliser `curl.exe` (et non `curl`,
+alias de `Invoke-WebRequest`) avec le JSON dans un fichier :
+
+```powershell
+curl.exe http://127.0.0.1:8000/health
+# {"status":"ok","model_loaded":true,"model_type":"RandomForestClassifier"}
+
+curl.exe -H "Content-Type: application/json" -d "@api/examples/client.json" http://127.0.0.1:8000/predict
+# {"probability":0.3929003019333224,"decision":"no","threshold":0.5}
+
+curl.exe -H "Content-Type: application/json" -d "@api/examples/batch.json" http://127.0.0.1:8000/predict/batch
+# {"predictions":[{"probability":0.39...,"decision":"no",...},{"probability":0.51...,"decision":"yes",...},{"probability":0.39...,"decision":"no",...}]}
+
+curl.exe -H "Content-Type: application/json" -d "@api/examples/client_invalide.json" http://127.0.0.1:8000/predict
+# 422 : "job" hors des modalités autorisées et "duration" refusée (extra_forbidden)
+```
+
+Sorties obtenues le 19/12/2026 avec le modèle champion (RandomForest) produit par `dvc repro`.
+
 ## Statut
 
 | Brique | État |
@@ -81,7 +120,8 @@ Une variable dérive si son test (KS pour les numériques, χ² pour les catégo
 | CI GitHub Actions (ruff, black, pytest + couverture ≥ 75 %) | ✅ phase 5 |
 | Drift : KS, χ², PSI + simulateur + rapport HTML Evidently | ✅ phase 9 |
 | CML : métriques, courbes PR et drift en commentaire de chaque PR | 🧪 phase 8, à valider sur la première PR |
-| API, Docker, Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
+| API FastAPI : `/health`, `/predict`, `/predict/batch` (Pydantic, Swagger) | ✅ phase 6 |
+| Docker, Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
 
 ## Installation
 
@@ -99,7 +139,7 @@ poetry run pytest                 # lance les tests
 
 ```text
 src/bankmlops/      package Python (config, data, features, training, evaluation, inference, monitoring)
-api/                API FastAPI (phase 6)
+api/                API FastAPI : main.py (endpoints), schemas.py (Pydantic), examples/ (JSON)
 pipelines/          flows Prefect (phase 10)
 tests/              tests unitaires et d'intégration
 params.yaml         tous les paramètres (split, modèles, seuils de drift)

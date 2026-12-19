@@ -1,0 +1,21 @@
+{
+  "age": 40,
+  "job": "admin.",
+  "marital": "single",
+  "education": "unknown",
+  "default": "unknown",
+  "housing": "no",
+  "loan": "no",
+  "contact": "cellular",
+  "month": "nov",
+  "day_of_week": "fri",
+  "campaign": 2,
+  "pdays": 6,
+  "previous": 1,
+  "poutcome": "success",
+  "emp.var.rate": -1.1,
+  "cons.price.idx": 94.767,
+  "cons.conf.idx": -50.8,
+  "euribor3m": 1.028,
+  "nr.employed": 4963.6
+}
