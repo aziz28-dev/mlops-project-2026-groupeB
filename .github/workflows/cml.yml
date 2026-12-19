@@ -1,0 +1,57 @@
+# Rapport CML : sur chaque Pull Request, rejoue tout le pipeline DVC sur une VM neuve (le zip UCI est
+# retéléchargé, décision D1) puis publie métriques, courbes PR et drift en commentaire de la PR.
+name: CML
+
+on:
+  pull_request:
+
+concurrency:
+  group: cml-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write # nécessaire pour publier le commentaire
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Installer Poetry
+        run: pipx install poetry==2.5.1
+
+      - name: Installer Python 3.11 (+ cache du .venv indexé sur poetry.lock)
+        id: setup-python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: poetry
+
+      - name: Installer les dépendances
+        run: |
+          poetry env use "${{ steps.setup-python.outputs.python-path }}"
+          poetry install --no-interaction
+
+      - name: Installer CML
+        uses: iterative/setup-cml@e5f9f4673e0a8f275c45cc66dbbfd29c8469fb4e # v2.1.0
+        with:
+          version: "v0.20.6"
+          vega: "false"
+
+      - name: Rejouer le pipeline (ingest, validate, prepare, train, drift)
+        run: poetry run dvc repro
+
+      - name: Générer le rapport
+        run: poetry run python -m bankmlops.evaluation.cml_report
+
+      - name: Publier le rapport sur la PR
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cml comment update reports/cml/report.md
