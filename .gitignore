@@ -39,3 +39,6 @@ Thumbs.db
 
 # Claude Code : réglages locaux personnels
 .claude/settings.local.json
+
+# Rapport CML : régénéré par la CI
+reports/cml/
