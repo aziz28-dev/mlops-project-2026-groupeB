@@ -1,0 +1,11 @@
+# Lance l'API de scoring dans Docker.
+# Prérequis : `dvc repro` (produit models/model.joblib, copié dans l'image).
+# Usage : docker compose up --build   puis   http://localhost:8000/docs
+services:
+  api:
+    build: .
+    image: bankmlops-api
+    ports:
+      - "8000:8000"
+    # Le HEALTHCHECK est défini dans le Dockerfile : `docker compose ps` affiche son état.
+    restart: unless-stopped
