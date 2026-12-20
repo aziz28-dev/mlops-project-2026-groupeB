@@ -53,3 +53,16 @@ dev = [
     "nbconvert (>=7.17.2,<8.0.0)",
     "httpx (>=0.29.0,<0.30.0)"
 ]
+# Dépendances de l'image Docker de l'API, sans MLflow ni Evidently (inutiles pour servir le modèle).
+# Mêmes bornes que dans `dependencies` : garder les deux listes alignées. requirements.txt est
+# exporté de ce seul groupe (commande dans le README, section Docker).
+api = [
+    "fastapi (>=0.165.0,<0.166.0)",
+    "uvicorn (>=0.54.0,<0.55.0)",
+    "pydantic (>=2.14.4,<3.0.0)",
+    "pandas (>=2.3,<3)",
+    "numpy (>=2.4,<2.5)",
+    "scikit-learn (>=1.9.1,<2.0.0)",
+    "xgboost (>=3.2,<3.3)",
+    "pyyaml (>=6.0.4,<7.0.0)"
+]

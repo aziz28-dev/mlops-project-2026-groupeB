@@ -124,6 +124,67 @@ jamais vue. Le challenger ne prend `@champion` et `models/model.joblib` que s'il
 Un modèle aléatoire aurait une PR-AUC d'environ 0,385, la part de « yes » dans ces appels.
 Détail : `reports/retraining_metrics.json`.
 
+## Docker
+
+### Lancer l'API dans Docker
+
+Prérequis : Docker Desktop démarré, et `models/model.joblib` produit par `poetry run dvc repro`
+(il n'est pas dans Git ; le build échoue s'il manque).
+
+```powershell
+docker compose up --build -d        # construit l'image bankmlops-api et démarre le service api
+docker compose ps                   # STATUS : Up ... (healthy) une fois le modèle chargé
+curl.exe http://localhost:8000/health
+# {"status":"ok","model_loaded":true,"model_type":"RandomForestClassifier"}
+curl.exe -H "Content-Type: application/json" -d "@api/examples/client.json" http://localhost:8000/predict
+# {"probability":0.3929003019333225,"decision":"no","threshold":0.5}
+docker compose exec api whoami      # app (l'API ne tourne pas en root)
+docker compose logs api             # journaux uvicorn
+docker compose down                 # arrêt
+```
+
+Swagger : http://localhost:8000/docs. Sorties obtenues le 20/12/2026.
+
+| Choix | Détail |
+|---|---|
+| Image multi-stage `python:3.11-slim` | l'étape `builder` crée `/opt/venv` ; l'image finale ne garde que ce venv, `src/bankmlops/`, `api/`, `params.yaml` et le modèle |
+| Utilisateur non-root | `app` (uid 999) ; code et modèle appartiennent à root, donc en lecture seule pour l'API |
+| `HEALTHCHECK` | `GET /health` toutes les 30 s (en Python : pas de `curl` dans l'image slim) ; modèle absent → 503 → `unhealthy` |
+| `.dockerignore` | liste blanche : seuls les fichiers ci-dessus sont envoyés au build (pas de `.venv`, `.git`, `data/`, `.env`) |
+| Package non installé | `PYTHONPATH=/app/src:/app` : `config.py` retrouve `/app/params.yaml` via `parents[2]` |
+
+Le modèle est **copié dans l'image** au build. Après un réentraînement qui remplace
+`models/model.joblib`, relancer `docker compose up --build -d` pour servir le nouveau champion.
+
+Mesuré le 20/12/2026 : image de 1,13 Go sur disque (304 Mo compressée), dont 228 Mo pour xgboost ;
+médiane de `/predict` dans le conteneur : 28 ms (200 requêtes).
+
+En cas d'erreur `failed to stat parent ... snapshots` pendant le build (cache de Docker Desktop
+abîmé, par exemple après un arrêt de WSL), reconstruire sans cache :
+`docker compose build --no-cache`.
+
+### Dépendances de l'image (`requirements.txt`)
+
+L'image n'installe que le groupe Poetry `api` (FastAPI, uvicorn, pydantic, pandas, numpy,
+scikit-learn, xgboost, pyyaml) : ni MLflow ni Evidently. `requirements.txt` est généré, ne pas le
+modifier à la main. Après un changement de `pyproject.toml` ou de `poetry.lock`, le régénérer depuis
+la racine du dépôt, dans Git Bash :
+
+```bash
+poetry export --only api -f requirements.txt --without-hashes | grep -v '^nvidia-nccl-cu12' > requirements.txt
+```
+
+Prérequis, une seule fois : le plugin `poetry-plugin-export` (Poetry installé avec pip :
+`py -3.12 -m pip install --user poetry-plugin-export` ; avec pipx ou l'installeur officiel :
+`poetry self add poetry-plugin-export`).
+
+Pourquoi retirer `nvidia-nccl-cu12` : xgboost le déclare sous Linux, mais il ne sert qu'à
+l'entraînement multi-GPU, et il est très lourd. L'image installe donc avec
+`pip install --no-deps -r requirements.txt` (l'export contient déjà toutes les dépendances
+transitives), sinon pip le réinstallerait. Vérifié le 20/12/2026 dans `python:3.11-slim` : paquet
+absent, un modèle XGBoost prédit, et le champion donne la même probabilité que sous Windows
+(0,3929 pour `api/examples/client.json`).
+
 ## Statut
 
 | Brique | État |
@@ -135,7 +196,8 @@ Détail : `reports/retraining_metrics.json`.
 | Drift : KS, χ², PSI + simulateur + rapport HTML Evidently | ✅ phase 9 |
 | CML : métriques, courbes PR et drift en commentaire de chaque PR | 🧪 phase 8, à valider sur la première PR |
 | API FastAPI : `/health`, `/predict`, `/predict/batch` (Pydantic, Swagger) | ✅ phase 6 |
-| Docker, Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
+| Docker : image multi-stage non-root, `HEALTHCHECK`, `docker compose` | ✅ phase 7 |
+| Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
 
 ## Installation
 
@@ -157,6 +219,8 @@ api/                API FastAPI : main.py (endpoints), schemas.py (Pydantic), ex
 pipelines/          flows Prefect (phase 10)
 tests/              tests unitaires et d'intégration
 params.yaml         tous les paramètres (split, modèles, seuils de drift)
+requirements.txt    dépendances de l'image Docker (généré depuis le groupe Poetry `api`)
+Dockerfile          image de l'API (multi-stage, non-root, HEALTHCHECK) ; docker-compose.yml la lance
 docs/               architecture, roadmap, suivi d'avancement, documents officiels
 ```
 

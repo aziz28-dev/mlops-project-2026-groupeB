@@ -1,0 +1,14 @@
+# Liste blanche : tout est exclu, sauf ce que l'image de l'API utilise.
+# Évite d'envoyer .venv (~700 Mo), .git, data/, mlruns/, mlflow.db ou un .env au démon Docker.
+*
+
+!requirements.txt
+!params.yaml
+!src/bankmlops/
+!api/
+# Produit par `dvc repro` (pas dans Git) : à générer avant `docker build`.
+!models/model.joblib
+
+# Pas de caches Python dans l'image.
+**/__pycache__
+**/*.pyc
