@@ -1,6 +1,6 @@
 {
   "champion": "random_forest",
-  "registered_version": 4,
+  "registered_version": 5,
   "selection_metric": "pr_auc",
   "test": {
     "pr_auc": 0.16357864774446157,
