@@ -67,3 +67,15 @@ def test_params() -> dict:
     params["train"]["models"]["random_forest"]["n_estimators"] = 10
     params["train"]["models"]["xgboost"]["n_estimators"] = 10
     return params
+
+
+@pytest.fixture(scope="session")
+def prefect_server():
+    """Serveur Prefect temporaire local (base SQLite jetable), démarré une fois pour la session.
+
+    Sans réseau : il écoute sur 127.0.0.1 et ne touche pas à ``~/.prefect``.
+    """
+    from prefect.testing.utilities import prefect_test_harness
+
+    with prefect_test_harness():
+        yield

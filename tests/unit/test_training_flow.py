@@ -5,15 +5,10 @@ Prefect tourne sur un serveur temporaire local (base SQLite jetable).
 """
 
 import pytest
-from prefect.testing.utilities import prefect_test_harness
 
 from pipelines import training_flow as tf
 
-
-@pytest.fixture(scope="module", autouse=True)
-def prefect_server():
-    with prefect_test_harness():
-        yield
+pytestmark = pytest.mark.usefixtures("prefect_server")  # fixture de tests/conftest.py
 
 
 @pytest.fixture
