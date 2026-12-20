@@ -1,0 +1,23 @@
+{
+  "promoted": true,
+  "selection_metric": "pr_auc",
+  "n_train": 28007,
+  "n_recent": 6178,
+  "n_holdout": 6179,
+  "holdout_positive_rate": 0.3845,
+  "champion": {
+    "pr_auc": 0.3701270616458754,
+    "roc_auc": 0.4766238730543227,
+    "f1": 0.4787444766113058,
+    "recall": 0.6611952861952862,
+    "precision": 0.37520898017673754
+  },
+  "challenger": {
+    "model": "random_forest",
+    "pr_auc": 0.4912939937692757,
+    "roc_auc": 0.618968577438864,
+    "f1": 0.5669245365640052,
+    "recall": 0.8173400673400674,
+    "precision": 0.43396648044692737
+  }
+}
