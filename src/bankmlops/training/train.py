@@ -118,6 +118,7 @@ def run_training(
     model_path: Path,
     metrics_path: Path,
     artifact_location: str | None = None,
+    promote: bool = True,
 ) -> dict[str, Any]:
     """Entraîne les modèles activés, logge dans MLflow et publie le champion.
 
@@ -131,6 +132,8 @@ def run_training(
         metrics_path: Où écrire le résumé JSON des métriques.
         artifact_location: Emplacement des artefacts si l'expérience doit être créée
             (``None`` = défaut MLflow ; utile pour isoler les tests).
+        promote: Si ``False``, le meilleur modèle est enregistré dans le Registry sans prendre
+            l'alias champion (réentraînement : la promotion se décide ensuite).
 
     Returns:
         Le résumé écrit dans ``metrics_path``.
@@ -158,7 +161,8 @@ def run_training(
         pipeline = build_pipeline(name, hyperparams, params["seed"], numeric, categorical)
         pipeline.fit(x_train, y_train)
 
-        with mlflow.start_run(run_name=name) as run:
+        trigger = "pipeline" if promote else "drift"
+        with mlflow.start_run(run_name=name, tags={"trigger": trigger}) as run:
             mlflow.log_params({"model": name, "decision_threshold": threshold, **hyperparams})
             scores: dict[str, dict[str, float]] = {}
             for split in ("test", "production"):
@@ -197,9 +201,10 @@ def run_training(
     best = results[champion]
 
     version = mlflow.register_model(best["model_uri"], mlf["registered_model_name"])
-    MlflowClient().set_registered_model_alias(
-        mlf["registered_model_name"], mlf["champion_alias"], version.version
-    )
+    if promote:
+        MlflowClient().set_registered_model_alias(
+            mlf["registered_model_name"], mlf["champion_alias"], version.version
+        )
 
     model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(best["pipeline"], model_path)
@@ -217,7 +222,8 @@ def run_training(
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
     # newline="\n" : même fichier sous Windows et en CI Linux (pas de CRLF)
     metrics_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"Champion : {champion} (version {version.version}, alias @{mlf['champion_alias']})")
+    status = f"alias @{mlf['champion_alias']}" if promote else "challenger, sans alias"
+    print(f"Meilleur modèle : {champion} (version {version.version}, {status})")
     return summary
 
 

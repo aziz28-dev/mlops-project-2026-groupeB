@@ -108,8 +108,8 @@ stages:
       size: 1649
     - path: src/bankmlops/training/train.py
       hash: md5
-      md5: 4333eb524690dcdd56e184624f987543
-      size: 9293
+      md5: 5cef2016cd16d2ad15c8a4d2a6a0d375
+      size: 9681
     params:
       params.yaml:
         mlflow:
@@ -147,7 +147,7 @@ stages:
       size: 13124994
     - path: reports/metrics.json
       hash: md5
-      md5: 0f6b571c2f8cc8398382406397da2f2c
+      md5: 9f7d333bae920ab9eb6b55b069598bfe
       size: 1886
   drift:
     cmd: python -m bankmlops.monitoring.run_drift

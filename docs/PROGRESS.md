@@ -44,6 +44,7 @@ Pour la séance : phase 3 = « partielle (préparation minimale dans la baseline
 | 8 | Couverture > 75 % + CML | A (CML) + B (couverture CI) | En attente de validation | `.github/workflows/cml.yml` : `dvc repro` complet puis commentaire CML (`evaluation/cml_report.py`) · rapport généré en local ; publication à vérifier sur la PR | A : PR et capture du commentaire |
 | 9 | Drift + simulateur | A | En attente de validation | `monitoring/drift_stats.py` (KS, χ², PSI formel ; variable en dérive si test significatif ET PSI ≥ 0,20), `drift_simulator.py` (décalage gaussien + bascule de modalités, graine fixe), `evidently_report.py` (Evidently 0.7.23), stage DVC `drift` · **Résultats** : contrôle train/test 0/19 ; naturel référence/production 8/19 (drift_share 0,42 → réentraînement) ; simulé (intensité 0,5) 7/19 (0,37 → réentraînement) ; Evidently naturel 14/19 · rapports `reports/drift_report.html` et `drift_report_simulated.html` · 43 tests, couverture 83 % | A : commits + PR ; B : brancher `compute_drift` dans le `monitoring_flow` (phase 10) |
 | 10 | Prefect | B | Non commencé | — | — |
+| 10a | Réentraînement avec promotion conditionnelle | A | En attente de validation | `training/retrain.py` + tests (promotion et refus) · sur les 6 179 appels les plus récents : PR-AUC 0,370 → 0,491, ROC-AUC 0,477 → 0,619, challenger promu (`reports/retraining_metrics.json`) | B : appeler `retrain` depuis le `monitoring_flow` |
 | 11 | README, rapport, démo, v1.0-release | A + B | Non commencé | — | — |
 
 ## Décisions
