@@ -124,6 +124,30 @@ jamais vue. Le challenger ne prend `@champion` et `models/model.joblib` que s'il
 Un modèle aléatoire aurait une PR-AUC d'environ 0,385, la part de « yes » dans ces appels.
 Détail : `reports/retraining_metrics.json`.
 
+## Docker
+
+### Dépendances de l'image (`requirements.txt`)
+
+L'image n'installe que le groupe Poetry `api` (FastAPI, uvicorn, pydantic, pandas, numpy,
+scikit-learn, xgboost, pyyaml) : ni MLflow ni Evidently. `requirements.txt` est généré, ne pas le
+modifier à la main. Après un changement de `pyproject.toml` ou de `poetry.lock`, le régénérer depuis
+la racine du dépôt, dans Git Bash :
+
+```bash
+poetry export --only api -f requirements.txt --without-hashes | grep -v '^nvidia-nccl-cu12' > requirements.txt
+```
+
+Prérequis, une seule fois : le plugin `poetry-plugin-export` (Poetry installé avec pip :
+`py -3.12 -m pip install --user poetry-plugin-export` ; avec pipx ou l'installeur officiel :
+`poetry self add poetry-plugin-export`).
+
+Pourquoi retirer `nvidia-nccl-cu12` : xgboost le déclare sous Linux, mais il ne sert qu'à
+l'entraînement multi-GPU, et il est très lourd. L'image installe donc avec
+`pip install --no-deps -r requirements.txt` (l'export contient déjà toutes les dépendances
+transitives), sinon pip le réinstallerait. Vérifié le 20/12/2026 dans `python:3.11-slim` : paquet
+absent, un modèle XGBoost prédit, et le champion donne la même probabilité que sous Windows
+(0,3929 pour `api/examples/client.json`).
+
 ## Statut
 
 | Brique | État |
@@ -157,6 +181,7 @@ api/                API FastAPI : main.py (endpoints), schemas.py (Pydantic), ex
 pipelines/          flows Prefect (phase 10)
 tests/              tests unitaires et d'intégration
 params.yaml         tous les paramètres (split, modèles, seuils de drift)
+requirements.txt    dépendances de l'image Docker (généré depuis le groupe Poetry `api`)
 docs/               architecture, roadmap, suivi d'avancement, documents officiels
 ```
 
