@@ -205,9 +205,14 @@ result = compute_drift(reference, current, numeric, categorical, params["drift"]
 - Prefect n'est pas installé. Après `poetry add`, relance tous les tests : MLflow et Evidently partagent
   des dépendances avec lui. S'il y a un conflit, montre-le à Yassine avant de changer une version.
 - Les retries sont utiles sur `ingest` (réseau). Démontre-les avec un échec provoqué dans un test.
-- **Question à poser à Aziz avant de coder le réentraînement :** relancer `train` sur les mêmes données
-  redonne le même modèle. Il faut décider quelles données récentes ajouter. De plus, `train.py` donne
-  aujourd'hui l'alias `@champion` au meilleur modèle du run, sans le comparer au champion en place.
+- **Réentraînement : déjà codé par Aziz, il suffit de l'appeler.** Quand `drifted` est vrai, le
+  `monitoring_flow` appelle `retrain(...)` de `bankmlops.training.retrain` (son `main()` montre l'appel
+  complet), et non `train` : relancer `train` sur les mêmes données redonnerait le même modèle.
+  `retrain` ajoute la moitié la plus ancienne de la production, compare champion et challenger sur
+  l'autre moitié, et ne promeut le challenger que s'il est meilleur. Le résumé contient `promoted`.
+- Une promotion remplace `models/model.joblib`. L'API le charge au démarrage : il faut la redémarrer
+  pour servir le nouveau modèle. Pour revenir au modèle initial avant une démo :
+  `poetry run dvc repro -f -s train`.
 
 ### Commits proposés
 

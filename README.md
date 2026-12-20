@@ -110,6 +110,20 @@ curl.exe -H "Content-Type: application/json" -d "@api/examples/client_invalide.j
 
 Sorties obtenues le 19/12/2026 avec le modèle champion (RandomForest) produit par `dvc repro`.
 
+## Réentraînement après drift
+
+`poetry run python -m bankmlops.training.retrain` ajoute la moitié la plus ancienne de la production à
+l'entraînement, puis compare le champion et le nouveau modèle (challenger) sur la moitié la plus récente,
+jamais vue. Le challenger ne prend `@champion` et `models/model.joblib` que s'il est meilleur.
+
+| Sur les 6 179 appels les plus récents | PR-AUC | ROC-AUC | F1 |
+|---|---|---|---|
+| Champion (entraîné sur la référence) | 0,370 | 0,477 | 0,479 |
+| **Challenger (réentraîné), promu** | **0,491** | **0,619** | **0,567** |
+
+Un modèle aléatoire aurait une PR-AUC d'environ 0,385, la part de « yes » dans ces appels.
+Détail : `reports/retraining_metrics.json`.
+
 ## Statut
 
 | Brique | État |
