@@ -30,28 +30,28 @@
         "test": "ks",
         "statistic": 0.0025,
         "p_value": 1.0,
-        "psi": 0.0,
+        "psi": 0.0002,
         "drifted": false
       },
       "emp.var.rate": {
         "test": "ks",
         "statistic": 0.0118,
         "p_value": 0.5423,
-        "psi": 0.0009,
+        "psi": 0.001,
         "drifted": false
       },
       "cons.price.idx": {
         "test": "ks",
         "statistic": 0.0161,
         "p_value": 0.1803,
-        "psi": 0.0013,
+        "psi": 0.0018,
         "drifted": false
       },
       "cons.conf.idx": {
         "test": "ks",
         "statistic": 0.005,
         "p_value": 0.9998,
-        "psi": 0.0017,
+        "psi": 0.0018,
         "drifted": false
       },
       "euribor3m": {
@@ -65,7 +65,7 @@
         "test": "ks",
         "statistic": 0.0118,
         "p_value": 0.5423,
-        "psi": 0.0001,
+        "psi": 0.001,
         "drifted": false
       },
       "job": {
@@ -141,8 +141,8 @@
     }
   },
   "naturel": {
-    "drift_share": 0.4211,
-    "n_drifted": 8,
+    "drift_share": 0.5263,
+    "n_drifted": 10,
     "n_features": 19,
     "drifted": true,
     "features": {
@@ -164,35 +164,35 @@
         "test": "ks",
         "statistic": 0.1165,
         "p_value": 1.075e-102,
-        "psi": 0.0,
-        "drifted": false
+        "psi": 0.4995,
+        "drifted": true
       },
       "previous": {
         "test": "ks",
         "statistic": 0.3394,
         "p_value": 0.0,
-        "psi": 0.0,
-        "drifted": false
+        "psi": 0.9534,
+        "drifted": true
       },
       "emp.var.rate": {
         "test": "ks",
         "statistic": 0.9604,
         "p_value": 0.0,
-        "psi": 15.9406,
+        "psi": 15.4166,
         "drifted": true
       },
       "cons.price.idx": {
         "test": "ks",
         "statistic": 0.7935,
         "p_value": 0.0,
-        "psi": 6.1264,
+        "psi": 14.1475,
         "drifted": true
       },
       "cons.conf.idx": {
         "test": "ks",
         "statistic": 0.5856,
         "p_value": 0.0,
-        "psi": 6.1234,
+        "psi": 16.5831,
         "drifted": true
       },
       "euribor3m": {
@@ -206,7 +206,7 @@
         "test": "ks",
         "statistic": 0.9604,
         "p_value": 0.0,
-        "psi": 15.7474,
+        "psi": 15.4166,
         "drifted": true
       },
       "job": {
@@ -337,7 +337,7 @@
         "test": "ks",
         "statistic": 0.5025,
         "p_value": 0.0,
-        "psi": 2.6906,
+        "psi": 16.3092,
         "drifted": true
       },
       "euribor3m": {
@@ -351,7 +351,7 @@
         "test": "ks",
         "statistic": 0.5537,
         "p_value": 0.0,
-        "psi": 2.0694,
+        "psi": 18.3118,
         "drifted": true
       },
       "job": {

@@ -61,6 +61,20 @@ def test_psi_detects_shift(frames):
     assert psi_categorical(ref["contact"], ref["contact"].map(lambda _: "telephone")) > 0.20
 
 
+@pytest.mark.parametrize(
+    ("frequent", "other"),
+    [(0.0, 1.0), (999.0, 6.0)],  # comme previous (valeur au-dessus) et pdays (en dessous)
+)
+def test_psi_detects_shift_away_from_a_dominant_value(frequent, other):
+    reference = pd.Series([frequent] * 97 + [other] * 3)
+    current = pd.Series([frequent] * 63 + [other] * 37)
+    # valeur attendue calculée à la main sur deux classes : 97/3 % contre 63/37 %
+    expected = (0.63 - 0.97) * np.log(0.63 / 0.97) + (0.37 - 0.03) * np.log(0.37 / 0.03)
+
+    assert psi_numeric(reference, current) == pytest.approx(expected)
+    assert psi_numeric(reference, reference) == pytest.approx(0.0, abs=1e-9)
+
+
 def test_psi_handles_constant_reference_and_new_category():
     constant = pd.Series([1.0] * 100)
     assert psi_numeric(constant, constant) == pytest.approx(0.0, abs=1e-9)
