@@ -74,6 +74,8 @@ class Predictor:
     ) -> Predictor:
         """Charge le modèle exporté et lit seuil et features dans ``params.yaml``.
 
+        Le modèle chargé prédit sur un seul thread (``n_jobs=1``) quand il a ce réglage.
+
         Args:
             params: Paramètres du projet. Par défaut, ``params.yaml``.
             model_path: Chemin du modèle. Par défaut, ``train.model_path`` (relatif à la racine).
@@ -90,11 +92,19 @@ class Predictor:
         if not path.is_file():
             raise FileNotFoundError(f"Modèle introuvable : {path} (lancer `dvc repro`)")
 
+        # joblib = pickle : charger un fichier exécute son code. Acceptable seulement parce
+        # que model.joblib est produit par notre pipeline (dvc repro), jamais reçu de dehors.
+        pipeline = joblib.load(path)
+        # Entraîné avec n_jobs=-1 (tous les cœurs). Pour un seul client par requête, lancer les
+        # threads coûte plus cher que le calcul : on prédit sur 1 thread. set_params (et non
+        # setattr) car XGBoost recopie alors le réglage dans son booster déjà entraîné.
+        model = pipeline[-1]
+        if hasattr(model, "n_jobs"):
+            model.set_params(n_jobs=1)
+
         numeric, categorical = feature_columns(params["data"]["drop_columns"])
         return cls(
-            # joblib = pickle : charger un fichier exécute son code. Acceptable seulement parce
-            # que model.joblib est produit par notre pipeline (dvc repro), jamais reçu de dehors.
-            pipeline=joblib.load(path),
+            pipeline=pipeline,
             threshold=float(params["train"]["decision_threshold"]),
             features=numeric + categorical,
             positive_label=params["data"]["positive_label"],
