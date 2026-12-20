@@ -25,6 +25,7 @@ def psi_numeric(reference: pd.Series, current: pd.Series, bins: int = 10) -> flo
     """PSI d'une variable numérique, avec des classes définies sur les quantiles de la référence.
 
     PSI = Σ (p_cur − p_ref) × ln(p_cur / p_ref), sommé sur les classes.
+    Les valeurs hors de la plage de la référence tombent dans les classes extrêmes.
     Repères usuels : < 0,10 stable · 0,10–0,20 changement modéré · ≥ 0,20 changement important.
 
     Args:
@@ -35,13 +36,16 @@ def psi_numeric(reference: pd.Series, current: pd.Series, bins: int = 10) -> flo
     Returns:
         Le PSI (≥ 0).
     """
-    edges = np.unique(np.quantile(reference.dropna(), np.linspace(0, 1, bins + 1)))
-    if len(edges) < 2:  # variable constante dans la référence
-        edges = np.array([edges[0] - 0.5, edges[0] + 0.5])
-    edges[0], edges[-1] = (
-        -np.inf,
-        np.inf,
-    )  # les valeurs hors plage tombent dans les classes extrêmes
+    quantiles = np.quantile(reference.dropna(), np.linspace(0, 1, bins + 1))
+    values, counts = np.unique(quantiles, return_counts=True)
+    # Une valeur très fréquente (pdays = 999, previous = 0) occupe plusieurs quantiles. Elle a sa
+    # propre classe [v, v+ε[ ; sinon tout tombe dans une seule classe et le PSI vaut toujours 0.
+    frequent = values[counts > 1].astype(float)
+    edges = np.unique(
+        np.concatenate(
+            [[-np.inf], quantiles[1:-1], frequent, np.nextafter(frequent, np.inf), [np.inf]]
+        )
+    )
     ref_counts = np.histogram(reference.dropna(), bins=edges)[0]
     cur_counts = np.histogram(current.dropna(), bins=edges)[0]
     return _psi_from_counts(ref_counts, cur_counts)
