@@ -124,6 +124,77 @@ jamais vue. Le challenger ne prend `@champion` et `models/model.joblib` que s'il
 Un modèle aléatoire aurait une PR-AUC d'environ 0,385, la part de « yes » dans ces appels.
 Détail : `reports/retraining_metrics.json`.
 
+## Orchestration (Prefect)
+
+Prefect 3.9.8 enchaîne les étapes et planifie le monitoring.
+
+| Flow | Rôle |
+|---|---|
+| `pipelines/training_flow.py` | `ingest → validate → prepare → train` (le `main()` de chaque module) ; `ingest` réessaie 3 fois (10, 30, 60 s) en cas de coupure réseau |
+| `pipelines/monitoring_flow.py` | mesure la dérive d'un scénario (`controle`, `naturel`, `simule`) ; si `drifted`, appelle `retrain` (section précédente) |
+
+`prefect.yaml` déclare deux déploiements sur le work pool `bankmlops-pool` (type `process`) :
+
+- `monitoring-horaire` : `monitoring_flow` avec `scenario=naturel`, **toutes les heures**
+  (CRON `0 * * * *`, fuseau `Africa/Tunis`). **Un seul run à la fois** : si un run tourne encore,
+  les nouveaux sont annulés (`CANCEL_NEW`) au lieu de s'empiler, par exemple après un arrêt du worker ;
+- `entrainement-manuel` : `training_flow`, à la demande (pas de schedule).
+
+### Lancer un flow sans serveur
+
+```powershell
+poetry run python pipelines/monitoring_flow.py naturel   # ou controle, simule
+poetry run python pipelines/training_flow.py
+```
+
+Prefect démarre alors un serveur temporaire le temps du run.
+
+### Serveur, work pool, déploiements et worker
+
+À lancer depuis la racine du dépôt (PowerShell), un terminal par processus :
+
+```powershell
+# Terminal 1 : serveur et interface sur http://127.0.0.1:4200
+poetry run prefect server start
+
+# Terminal 2 : configuration (une fois), puis le worker
+$env:PREFECT_API_URL = "http://127.0.0.1:4200/api"
+poetry run prefect work-pool create bankmlops-pool --type process
+poetry run prefect --no-prompt deploy --all
+$env:PYTHONUTF8 = "1"            # logs en UTF-8 sous Windows (accents, flèches)
+poetry run prefect worker start --pool bankmlops-pool
+
+# Terminal 3 : lancer un run sans attendre l'heure pile
+$env:PREFECT_API_URL = "http://127.0.0.1:4200/api"
+poetry run prefect deployment run 'monitoring-flow/monitoring-horaire'
+```
+
+`prefect.yaml` n'a pas de section `pull` : `prefect deploy` enregistre comme dossier de travail celui
+d'où il est lancé. Le worker exécute les runs avec le Python du venv Poetry.
+
+### Mettre le schedule en pause et le réactiver
+
+```powershell
+poetry run prefect deployment schedule ls 'monitoring-flow/monitoring-horaire'      # donne l'ID
+poetry run prefect deployment schedule pause 'monitoring-flow/monitoring-horaire' <ID>
+poetry run prefect deployment schedule resume 'monitoring-flow/monitoring-horaire' <ID>
+# ou, pour tous les déploiements : ... schedule pause --all / ... schedule resume --all
+```
+
+### Résultats (exécution réelle du 21/12/2026)
+
+| Scénario | Dérive | Réentraînement | Décision |
+|---|---|---|---|
+| contrôle | 0 / 19 | non | — |
+| naturel | 10 / 19 | oui | challenger promu (PR-AUC holdout 0,3701 → 0,4913) |
+| simulé | 7 / 19 | oui | champion conservé (0,4913 contre 0,4913 : pas strictement meilleur) |
+
+Via le déploiement et le worker : run `Completed` (10/19, challenger promu) ; un second run lancé
+pendant le premier finit `Cancelled` (« Deployment concurrency limit reached »).
+
+Un run qui promeut un challenger remplace `models/model.joblib`. Pour revenir au modèle de
+`dvc repro` : `poetry run dvc repro -f -s train`.
+
 ## Docker
 
 ### Lancer l'API dans Docker
@@ -197,7 +268,7 @@ absent, un modèle XGBoost prédit, et le champion donne la même probabilité q
 | CML : métriques, courbes PR et drift en commentaire de chaque PR | 🧪 phase 8, à valider sur la première PR |
 | API FastAPI : `/health`, `/predict`, `/predict/batch` (Pydantic, Swagger) | ✅ phase 6 |
 | Docker : image multi-stage non-root, `HEALTHCHECK`, `docker compose` | ✅ phase 7 |
-| Prefect | ⏳ prévu — voir [docs/PROGRESS.md](docs/PROGRESS.md) |
+| Prefect : flows entraînement et monitoring, réentraînement si drift, CRON horaire | ✅ phase 10 |
 
 ## Installation
 
@@ -216,7 +287,7 @@ poetry run pytest                 # lance les tests
 ```text
 src/bankmlops/      package Python (config, data, features, training, evaluation, inference, monitoring)
 api/                API FastAPI : main.py (endpoints), schemas.py (Pydantic), examples/ (JSON)
-pipelines/          flows Prefect (phase 10)
+pipelines/          flows Prefect : training_flow.py, monitoring_flow.py ; prefect.yaml les déploie
 tests/              tests unitaires et d'intégration
 params.yaml         tous les paramètres (split, modèles, seuils de drift)
 requirements.txt    dépendances de l'image Docker (généré depuis le groupe Poetry `api`)
