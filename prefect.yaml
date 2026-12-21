@@ -1,0 +1,34 @@
+# Déploiements Prefect 3 (syntaxe vérifiée dans Prefect 3.9.8 : prefect/cli/deploy/_models.py).
+# Commandes (serveur, work pool, worker, pause du schedule) : README, section Prefect.
+#
+# Pas de section `pull` : `prefect deploy` ajoute alors un `set_working_directory` vers le dossier
+# d'où il est lancé. Lancer `prefect deploy` depuis la racine du dépôt (chemins de params.yaml et
+# `sqlite:///mlflow.db` relatifs), sans écrire de chemin propre à un PC dans ce fichier.
+name: bankmlops
+prefect-version: 3.9.8
+
+deployments:
+  # Monitoring horaire : dérive du lot de production, réentraînement si drifted.
+  - name: monitoring-horaire
+    entrypoint: pipelines/monitoring_flow.py:monitoring_flow
+    description: Dérive référence vs production toutes les heures ; retrain si drifted.
+    parameters:
+      scenario: naturel
+    schedules:
+      - cron: "0 * * * *"
+        timezone: Africa/Tunis
+        active: true
+    # Un seul run à la fois. Si un run est encore en cours (worker arrêté puis relancé, runs
+    # manqués qui s'accumulent), les nouveaux sont annulés au lieu de s'empiler.
+    concurrency_limit:
+      limit: 1
+      collision_strategy: CANCEL_NEW
+    work_pool:
+      name: bankmlops-pool
+
+  # Entraînement complet à la demande (pas de schedule) : ingest → validate → prepare → train.
+  - name: entrainement-manuel
+    entrypoint: pipelines/training_flow.py:training_flow
+    description: Rejoue la chaîne complète, des données brutes au modèle exporté.
+    work_pool:
+      name: bankmlops-pool
