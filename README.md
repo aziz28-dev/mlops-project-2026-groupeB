@@ -63,7 +63,7 @@ est exporté en `models/model.joblib`, le fichier chargé par l'API.
 | Scénario | Comparaison | Variables en dérive | Réentraînement |
 |---|---|---|---|
 | Contrôle | train vs test (même période) | 0 / 19 | non |
-| Naturel | référence (2008-2009) vs production (2009-2010) | 8 / 19 | **oui** |
+| Naturel | référence (2008-2009) vs production (2009-2010) | 10 / 19 | **oui** |
 | Simulé | test vs test passé dans le `DriftSimulator` (intensité 0,5) | 7 / 19 | **oui** |
 
 Une variable dérive si son test (KS pour les numériques, χ² pour les catégorielles) est significatif

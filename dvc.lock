@@ -170,8 +170,8 @@ stages:
       size: 2621
     - path: src/bankmlops/monitoring/drift_stats.py
       hash: md5
-      md5: 0da22059409a43c0968d7de0bca5241e
-      size: 6770
+      md5: e01fa50c66544fd9e3b8789d64f5075c
+      size: 7062
     - path: src/bankmlops/monitoring/evidently_report.py
       hash: md5
       md5: f9aecfdbff840abb88bfe73e244e521c
@@ -205,13 +205,13 @@ stages:
     outs:
     - path: reports/drift_metrics.json
       hash: md5
-      md5: a98ca1c84105538ad4c1f61b5eec6cba
-      size: 9355
+      md5: 775bcbe12c46f01efab8406f92c283ac
+      size: 9365
     - path: reports/drift_report.html
       hash: md5
-      md5: 1bc0da6abbf66140bb60d3e57272d813
+      md5: 2980432c34577fbe01fb1f51d190e881
       size: 4436462
     - path: reports/drift_report_simulated.html
       hash: md5
-      md5: 7bf7ca49d94625767c7eb0fc16d0be00
+      md5: 0b3512fff5c240f119db494fba887388
       size: 4459517
