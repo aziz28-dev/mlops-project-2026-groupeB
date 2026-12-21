@@ -91,13 +91,14 @@ def test_flow_controle_detects_no_drift(fake_project):
 def test_flow_naturel_detects_drift_on_shifted_production(fake_project):
     result = mf.monitoring_flow("naturel")
 
-    # Les 6 numériques à 2 valeurs distinctes dans les données factices (pdays, previous, …) ont
-    # une seule classe PSI dans psi_numeric : PSI = 0, donc pas « en dérive » malgré le KS.
+    # Toutes les variables dérivent, y compris les 6 numériques à 2 valeurs distinctes dans les
+    # données factices (pdays, previous, …) : psi_numeric donne à chaque valeur fréquente sa propre
+    # classe, donc le décalage de +1000 se voit aussi dans le PSI.
     drifted = {c for c, f in result["features"].items() if f["drifted"]}
-    assert drifted == {"age", "campaign", "euribor3m", *CATEGORICAL}
-    assert result["n_drifted"] == 13
+    assert drifted == set(NUMERIC + CATEGORICAL)
+    assert result["n_drifted"] == 19
     assert result["n_features"] == 19
-    assert result["drifted"] is True  # 13/19 = 0,68 >= seuil 0,30
+    assert result["drifted"] is True  # 19/19 = 1,00 >= seuil 0,30
 
 
 @pytest.mark.usefixtures("prefect_server")
