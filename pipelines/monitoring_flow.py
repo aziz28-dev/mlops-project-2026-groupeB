@@ -1,4 +1,4 @@
-"""Flow Prefect de monitoring : charge un lot, mesure la dérive, décide s'il faut réentraîner.
+"""Flow Prefect de monitoring : charge un lot, mesure la dérive, réentraîne si elle est trop forte.
 
 Trois scénarios, les mêmes que le stage DVC ``drift`` (``bankmlops.monitoring.run_drift``) :
 
@@ -7,6 +7,12 @@ Trois scénarios, les mêmes que le stage DVC ``drift`` (``bankmlops.monitoring.
 - ``simule``   : test vs le même test passé dans le ``DriftSimulator``.
 
 La dérive est calculée par ``compute_drift`` avec les seuils de ``params.yaml`` (section ``drift``).
+Si ``drifted`` est vrai, le flow appelle ``retrain`` (``bankmlops.training.retrain``) : il entraîne
+un challenger avec la moitié la plus ancienne de la production et ne le promeut (``@champion`` et
+``models/model.joblib``) que s'il bat le champion sur la moitié la plus récente. Le réentraînement
+utilise toujours la vraie production étiquetée : le lot simulé déclenche l'alerte, sans entraîner.
+
+À lancer depuis la racine du dépôt : ``mlflow.tracking_uri`` est un chemin relatif.
 
 Lancement local : ``poetry run python pipelines/monitoring_flow.py [controle|naturel|simule]``.
 """
@@ -23,6 +29,7 @@ from bankmlops.config import load_params, resolve_path
 from bankmlops.features.build import feature_columns
 from bankmlops.monitoring.drift_simulator import DriftSimulator
 from bankmlops.monitoring.drift_stats import compute_drift
+from bankmlops.training.retrain import retrain
 
 Scenario = Literal["controle", "naturel", "simule"]
 
@@ -62,15 +69,29 @@ def detect_drift(
     return compute_drift(reference, current, numeric, categorical, params["drift"])
 
 
+@task(cache_policy=NO_CACHE)
+def retrain_model(frames: dict[str, pd.DataFrame], params: dict[str, Any]) -> dict[str, Any]:
+    """Réentraîne sur référence + production ancienne ; promotion seulement si meilleur."""
+    return retrain(
+        params,
+        pd.concat([frames["train"], frames["test"]], ignore_index=True),
+        frames["production"],
+        tracking_uri=params["mlflow"]["tracking_uri"],
+        model_path=resolve_path(params["train"]["model_path"]),
+        metrics_path=resolve_path(params["retraining"]["metrics_path"]),
+    )
+
+
 @flow(name="monitoring-flow", log_prints=True)
 def monitoring_flow(scenario: Scenario = "naturel") -> dict[str, Any]:
-    """Mesure la dérive d'un scénario et renvoie le résultat de ``compute_drift``.
+    """Mesure la dérive d'un scénario et réentraîne si ``drifted`` est vrai.
 
     Args:
         scenario: ``controle``, ``naturel`` (lot de production réel) ou ``simule``.
 
     Returns:
-        ``{"scenario", "drift_share", "n_drifted", "n_features", "drifted", "features"}``.
+        Le résultat de ``compute_drift``, plus ``scenario`` et ``retraining`` : le résumé de
+        ``retrain`` (dont ``promoted``), ou ``None`` sans réentraînement.
     """
     params = load_params()
     frames = load_processed(resolve_path(params["data"]["processed_dir"]))
@@ -83,7 +104,8 @@ def monitoring_flow(scenario: Scenario = "naturel") -> dict[str, Any]:
         f"{params['drift']['drift_share_threshold']:.2f}) → "
         f"réentraînement : {'OUI' if result['drifted'] else 'non'}"
     )
-    return {"scenario": scenario, **result}
+    retraining = retrain_model(frames, params) if result["drifted"] else None
+    return {"scenario": scenario, **result, "retraining": retraining}
 
 
 if __name__ == "__main__":
