@@ -9,8 +9,8 @@
 * **Titre du Projet :** Plateforme MLOps de ciblage des campagnes de télémarketing bancaire
 * **Taille du groupe :** 2 étudiants (binôme)
 * **Membres de l'équipe :**
-  1. **Étudiant 1 (Lead Data, DVC, Modeling & MLflow, Drift) :** NOM Prénom — Email : `...`
-  2. **Étudiant 2 (Lead Serving, CI/CD, CML & Prefect) :** NOM Prénom — Email : `...`
+  1. **Étudiant 1 (Lead Data, DVC, Modeling & MLflow, Drift) :** Aziz Bellaaj — Email : `azizbellaaj28@gmail.com`
+  2. **Étudiant 2 (Lead Serving, CI/CD, CML & Prefect) :** Mohamed Yassine Khiari — Email : `m.yassinekhiari19@gmail.com`
 * **Lien vers le Dépôt GitHub :** `https://github.com/aziz28-dev/mlops-project-2026-groupeB`
 
 ---
@@ -19,7 +19,7 @@
 
 * **Contexte Business :** Une banque portugaise mène des campagnes de télémarketing pour vendre des dépôts à terme. La grande majorité des appels n'aboutit pas à une souscription : les conseillers passent beaucoup de temps sur des clients peu susceptibles d'accepter.
 * **Décision assistée :** Pour chaque client de la liste d'appel, le modèle estime la probabilité de souscription. Les conseillers appellent en priorité les clients dont la probabilité dépasse un seuil configurable.
-* **Objectif métier quantifié (KPI) :** En appelant seulement les clients les mieux classés par le modèle, retrouver une part nettement plus importante des souscripteurs qu'en appelant au hasard *(KPI chiffré à fixer après l'analyse exploratoire et la baseline)*.
+* **Objectif métier quantifié (KPI) :** En appelant seulement les clients les mieux classés par le modèle, retrouver une part nettement plus importante des souscripteurs qu'en appelant au hasard. **Résultat mesuré sur le jeu de test :** en appelant les 20 % de clients les mieux classés, on retrouve 36 % des souscripteurs (116 sur 321), contre 20 % au hasard.
 
 ---
 
@@ -33,7 +33,7 @@
   * *Variables numériques :* `age`, `campaign`, `pdays`, `previous`, `emp.var.rate`, `cons.price.idx`, `cons.conf.idx`, `euribor3m`, `nr.employed`
   * *Variables catégorielles :* `job`, `marital`, `education`, `default`, `housing`, `loan`, `contact`, `month`, `day_of_week`, `poutcome`
   * *Variable exclue :* `duration` (durée de l'appel, connue seulement après l'appel → fuite de données)
-* **Métriques ML cibles :** PR-AUC et F1 sur la classe positive comme métriques principales, ROC-AUC en complément, latence d'inférence de l'API < 150 ms *(seuils chiffrés fixés après la baseline)*
+* **Métriques ML cibles :** PR-AUC et F1 sur la classe positive comme métriques principales, ROC-AUC en complément, latence d'inférence de l'API < 150 ms. **Résultats mesurés :** PR-AUC de 0,164 sur le test pour le champion RandomForest (0,056 au hasard) ; latence médiane de `/predict` d'environ 46 ms en local et 28 ms dans le conteneur Docker
 
 ---
 
@@ -70,10 +70,10 @@
 
 ## 6. Planning Prévisionnel & Validation Enseignant
 
-* [ ] **Jalon 1 (S2) :** Dépôt initialisé, Synopsis validé, Dataset importé sous DVC
-* [ ] **Jalon 2 (S4) :** Pipeline DVC + MLflow fonctionnels, 1ers tests Pytest
-* [ ] **Jalon 3 (S5) :** API FastAPI opérationnelle, Dockerfile validé, Workflow CI actif
-* [ ] **Jalon 4 (S6) :** Flow Prefect orchestré, Détection de drift
+* [x] **Jalon 1 (S2) :** Dépôt initialisé, Synopsis validé, Dataset importé sous DVC
+* [x] **Jalon 2 (S4) :** Pipeline DVC + MLflow fonctionnels, 1ers tests Pytest
+* [x] **Jalon 3 (S5) :** API FastAPI opérationnelle, Dockerfile validé, Workflow CI actif
+* [x] **Jalon 4 (S6) :** Flow Prefect orchestré, Détection de drift
 * [ ] **Jalon Final :** Tag `v1.0-release`, Rapport PDF et Soutenance
 
 > **Avis de l'Enseignant :** `[  ] VALIDÉ  /  [  ] À REVOIR`
