@@ -265,7 +265,7 @@ absent, un modèle XGBoost prédit, et le champion donne la même probabilité q
 | Préparation minimale + LogReg / RandomForest / XGBoost dans MLflow | ✅ phase 4 (phase 3 complète à venir) |
 | CI GitHub Actions (ruff, black, pytest + couverture ≥ 75 %) | ✅ phase 5 |
 | Drift : KS, χ², PSI + simulateur + rapport HTML Evidently | ✅ phase 9 |
-| CML : métriques, courbes PR et drift en commentaire de chaque PR | 🧪 phase 8, à valider sur la première PR |
+| CML : métriques, courbes PR et drift en commentaire de chaque PR | ✅ phase 8 |
 | API FastAPI : `/health`, `/predict`, `/predict/batch` (Pydantic, Swagger) | ✅ phase 6 |
 | Docker : image multi-stage non-root, `HEALTHCHECK`, `docker compose` | ✅ phase 7 |
 | Prefect : flows entraînement et monitoring, réentraînement si drift, CRON horaire | ✅ phase 10 |
